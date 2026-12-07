@@ -118,10 +118,10 @@ class Module extends AbstractModule
 
         $errors = [];
 
-        if (!$this->checkModuleActiveVersion('IiifServer', '3.6.37')) {
+        if (!$this->checkModuleActiveVersion('IiifServer', '3.6.38')) {
             $errors[] = (string) new \Omeka\Stdlib\Message(
                 $translator->translate('The module %1$s should be upgraded to version %2$s or later.'), // @translate
-                'Iiif Server', '3.6.37'
+                'Iiif Server', '3.6.38'
             );
         }
 
