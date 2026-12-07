@@ -78,7 +78,9 @@ class TileInfo extends AbstractPlugin
     protected $hasAmazonS3;
 
     /**
-     * @var \AmazonS3\File\Store\AwsS3|null
+     * The store of the module Amazon S3, possibly wrapped by another module.
+     *
+     * @var \Omeka\File\Store\StoreInterface|null
      */
     protected $store;
 
@@ -101,7 +103,7 @@ class TileInfo extends AbstractPlugin
         ?string $tileBaseUrl,
         ?string $tileBaseQuery,
         bool $hasAmazonS3,
-        ?\AmazonS3\File\Store\AwsS3 $store,
+        ?\Omeka\File\Store\StoreInterface $store,
         ImageSize $imageSize,
         Logger $logger
     ) {
