@@ -46,7 +46,7 @@ msgid ""
 msgstr ""
 "Exécutez le tuilage ou le dimensionnement des images existantes via une "
 "tâche en arrière-plan. Les dimensions sont nécessaires pour le fichier "
-"info.json de l'IIIF. Les tuiles améliorent les performances de zoom dans les "
+"info.json de l’IIIF. Les tuiles améliorent les performances de zoom dans les "
 "visionneuses."
 
 #: Module.php:462
@@ -92,7 +92,7 @@ msgid ""
 "The routes to the image server have been renamed from \"iiif-img/\" and "
 "\"ixif-media/\" to the more standard \"iiif/\"."
 msgstr ""
-"Les chemins d’accès au serveur d'images ont été renommés : « iiif-img/ » et "
+"Les chemins d’accès au serveur d’images ont été renommés : « iiif-img/ » et "
 "« ixif-media/ » ont été remplacés par « iiif/ », une convention plus "
 "courante."
 
@@ -171,11 +171,11 @@ msgid ""
 "the identifier \"file.pdf;2\". Enable the option in the module Iiif Server "
 "to display them in the manifests, so the viewers can search in the ocr."
 msgstr ""
-"Les pages des fichiers pdf sont désormais servies sous forme d'images, comme "
-"Cantaloupe, avec l'identifiant « file.pdf;2 ». Activer l'option "
+"Les pages des fichiers pdf sont désormais servies sous forme d’images, comme "
+"Cantaloupe, avec l’identifiant « file.pdf;2 ». Activer l’option "
 "correspondante dans le module Iiif Server pour les afficher dans les "
 "manifestes, afin que les utilisateurs puissent effectuer des recherches dans "
-"le texte issu de l'ocr."
+"le texte issu de l’ocr."
 
 #: data/scripts/upgrade.php:339
 msgid ""
@@ -207,7 +207,7 @@ msgid ""
 "number of heavy jobs running at the same time."
 msgstr ""
 "Le module optionnel {link}Job Queue{link_end} peut être installé pour éviter "
-"que les mêmes tâches en arrière-plan ne s'exécutent en parallèle et pour "
+"que les mêmes tâches en arrière-plan ne s’exécutent en parallèle et pour "
 "limiter les grosses tâches simultanées."
 
 #: Module.php:138 src/Service/ControllerPlugin/TileRemoverFactory.php:20
@@ -509,7 +509,7 @@ msgid ""
 "The default IIIF image API version is {version}. Version 3 is recommended as "
 "the current standard, supported by all modern viewers."
 msgstr ""
-"La version par défaut de l’api d'images iiif est {version}. La version 3 est "
+"La version par défaut de l’api d’images iiif est {version}. La version 3 est "
 "recommandée, car il s’agit de la norme actuelle, prise en charge par tous "
 "les visualiseurs modernes."
 
@@ -550,7 +550,7 @@ msgid ""
 "PHP opcache is not available. Enable it for better performance "
 "(opcache.enable=1 in php.ini)."
 msgstr ""
-"L'extension php opcache n’est pas disponible. Activez-la pour améliorer les "
+"L’extension php opcache n’est pas disponible. Activez-la pour améliorer les "
 "performances (opcache.enable=1 dans le fichier php.ini)."
 
 #: Module.php:1353
@@ -581,7 +581,7 @@ msgstr ""
 msgid ""
 "ImageServer: unable to render the page {page} of the pdf media #{media_id}."
 msgstr ""
-"ImageServer : impossible d'afficher la page {page} du media pdf #{media_id}."
+"ImageServer : impossible d’afficher la page {page} du media pdf #{media_id}."
 
 #: src/Mvc/Controller/Plugin/TileInfo.php:238
 #: src/Mvc/Controller/Plugin/TileInfo.php:312
@@ -841,10 +841,10 @@ msgid ""
 "files)."
 msgstr ""
 "Lorsque l’option « Visionneuse zoomable » est sélectionnée ci-dessus mais "
-"que l’image n'est pas pré-divisée en vignettes, ce paramètre détermine ce "
-"qui s'affiche à la place. « Zoomable avec grande vignette » charge la grande "
+"que l’image n’est pas pré-divisée en vignettes, ce paramètre détermine ce "
+"qui s’affiche à la place. « Zoomable avec grande vignette » charge la grande "
 "vignette dans OpenSeadragon (zoom limité). « Grande vignette » revient à "
-"l’affichage standard. « Zoomable avec l'original » charge le fichier "
+"l’affichage standard. « Zoomable avec l’original » charge le fichier "
 "original dans OpenSeadragon (bon zoom mais lent pour les fichiers "
 "volumineux)."
 
@@ -862,7 +862,7 @@ msgstr "Zoomable avec fichier original (OpenSeadragon)"
 
 #: src/Form/ConfigForm.php:30
 msgid "Image API versions"
-msgstr "Versions de l'api Image"
+msgstr "Versions de l’api Image"
 
 #: src/Form/ConfigForm.php:31
 msgid "Advanced options for urls"
