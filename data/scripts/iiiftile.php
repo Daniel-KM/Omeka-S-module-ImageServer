@@ -71,6 +71,18 @@ function sendImage(string $filepath, string $mediaType, string $cacheStatus): vo
 }
 
 /**
+ * Send an error as plain text, like the iiif image api requires, then stop.
+ */
+function sendError(int $statusCode, string $message): void
+{
+    http_response_code($statusCode);
+    header('Content-Type: text/plain; charset=utf-8');
+    header('Access-Control-Allow-Origin: *');
+    echo $message;
+    exit;
+}
+
+/**
  * Let Omeka serve the request, as if it was rewritten to its index.
  *
  * The script names should be the ones of the index, else Laminas cannot
@@ -238,10 +250,7 @@ if (!$iiifPath
     )
 ) {
     // Not a tile request — let Omeka handle it.
-    http_response_code(400);
-    header('Content-Type: text/plain');
-    echo 'Invalid IIIF Image API request.';
-    exit;
+    sendError(400, 'Invalid IIIF Image API request.');
 }
 
 [, $version, $identifier, $region, $size, $rotation, $quality, $format] = $matches;
@@ -260,10 +269,7 @@ $supportedFormats = [
     'webp',
 ];
 if (!in_array($format, $supportedFormats, true)) {
-    http_response_code(501);
-    header('Content-Type: text/plain');
-    echo 'Unsupported format.';
-    exit;
+    sendError(501, 'Unsupported format.');
 }
 $formatAliases = [
     'jpeg' => 'jpg',
@@ -279,8 +285,7 @@ $filesPath = $omekaPath . '/files';
 
 $ini = parse_ini_file($omekaPath . '/config/database.ini');
 if (!$ini) {
-    http_response_code(500);
-    exit('Cannot read database config.');
+    sendError(500, 'Cannot read database config.');
 }
 try {
     $dsn = 'mysql:host=' . ($ini['host'] ?? 'localhost')
@@ -291,8 +296,7 @@ try {
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
     ]);
 } catch (\Throwable $e) {
-    http_response_code(500);
-    exit('Database connection failed.');
+    sendError(500, 'Database connection failed.');
 }
 
 // A page of a pdf has the identifier of the pdf and the page ("file.pdf;2").
@@ -338,16 +342,13 @@ if (ctype_digit($mediaIdentifier)) {
 $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$row) {
-    http_response_code(404);
-    exit('Media not found.');
+    sendError(404, 'Media not found.');
 }
 if (!$row['is_public']) {
-    http_response_code(403);
-    exit('Forbidden.');
+    sendError(403, 'Access to this resource is forbidden.');
 }
 if ($page ? $row['media_type'] !== 'application/pdf' : strpos((string) $row['media_type'], 'image/') !== 0) {
-    http_response_code(400);
-    exit('Not an image.');
+    sendError(400, 'Not an image.');
 }
 
 $storageId = $row['storage_id'];
@@ -381,8 +382,7 @@ if ($page) {
             $fileLock->release($filepath);
         }
         if (!is_file($filepath)) {
-            http_response_code(404);
-            exit('Page not found.');
+            sendError(404, 'Page not found.');
         }
     }
 }
@@ -401,8 +401,7 @@ foreach ($tiledExts as $tExt) {
 if ($tiledPath) {
     $filepath = $tiledPath;
 } elseif (!file_exists($filepath)) {
-    http_response_code(404);
-    exit('Image file not found.');
+    sendError(404, 'Image file not found.');
 }
 
 // ---------------------------------------------------------------------------
@@ -433,8 +432,7 @@ if (is_file($cacheFile)) {
 // Get source dimensions (fast: read only header).
 $imgInfo = @getimagesize($filepath);
 if (!$imgInfo) {
-    http_response_code(500);
-    exit('Cannot read image dimensions.');
+    sendError(500, 'Cannot read image dimensions.');
 }
 $srcWidth = $imgInfo[0];
 $srcHeight = $imgInfo[1];
@@ -476,8 +474,7 @@ if ($region === 'full') {
 } else {
     $parts = explode(',', $region);
     if (count($parts) !== 4) {
-        http_response_code(400);
-        exit('Invalid region.');
+        sendError(400, 'Invalid region.');
     }
     [$rX, $rY, $rW, $rH] = array_map('intval', $parts);
 }
@@ -486,8 +483,7 @@ if ($region === 'full') {
 $rW = min($rW, $srcWidth - $rX);
 $rH = min($rH, $srcHeight - $rY);
 if ($rW <= 0 || $rH <= 0) {
-    http_response_code(400);
-    exit('Invalid region dimensions.');
+    sendError(400, 'Invalid region dimensions.');
 }
 
 // --- Size ---
@@ -518,8 +514,7 @@ if ($size === 'max' || $size === 'full' || $size === '^max') {
 }
 
 if ($dW <= 0 || $dH <= 0) {
-    http_response_code(400);
-    exit('Invalid size.');
+    sendError(400, 'Invalid size.');
 }
 
 // --- Rotation ---
@@ -719,10 +714,8 @@ if ($usePhpVips) {
     } catch (\Throwable $e) {
         @unlink($tempFile);
         @unlink($tempFile . ($saveSuffix[$outputFormat] ?? ''));
-        http_response_code(500);
-        header('Content-Type: text/plain');
-        echo 'Image processing failed: ' . $e->getMessage();
-        exit;
+        error_log('IIIF tile: image processing failed: ' . $e->getMessage());
+        sendError(500, 'Image processing failed.');
     }
 } else {
     // --- vips CLI: chain of commands with intermediate .v files ---
@@ -848,10 +841,8 @@ if ($usePhpVips) {
 
     if ($returnCode !== 0 || !file_exists($tempFile)) {
         @unlink($tempFile);
-        http_response_code(500);
-        header('Content-Type: text/plain');
-        echo 'Image processing failed: ' . implode("\n", $output);
-        exit;
+        error_log('IIIF tile: image processing failed: ' . implode("\n", $output));
+        sendError(500, 'Image processing failed.');
     }
 }
 
@@ -860,9 +851,6 @@ if ($usePhpVips) {
 // ---------------------------------------------------------------------------
 
 if (!$fileLock->commit($tempFile, $cacheFile)) {
-    http_response_code(500);
-    header('Content-Type: text/plain');
-    echo 'Image processing failed.';
-    exit;
+    sendError(500, 'Image processing failed.');
 }
 sendImage($cacheFile, MEDIA_TYPES[$outputFormat] ?? 'image/jpeg', 'miss');

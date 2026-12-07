@@ -126,7 +126,7 @@ class ImageController extends AbstractActionController
         }
         $media = $this->fetchResource('media');
         if (!$media) {
-            return $this->jsonError(new PsrMessage(
+            return $this->errorResponse(new PsrMessage(
                 'Media "{media_id}" not found.', // @translate
                 ['media_id' => $this->params('id')]
             ), \Laminas\Http\Response::STATUS_CODE_404);
@@ -149,7 +149,7 @@ class ImageController extends AbstractActionController
         $media = $this->fetchResource('media');
         $source = $media ? $this->preparePdfPage($media) : null;
         if (!$source) {
-            return $this->jsonError(new PsrMessage(
+            return $this->errorResponse(new PsrMessage(
                 'Page {page} of media "{media_id}" not found.', // @translate
                 ['page' => $this->pdfPage, 'media_id' => $this->params('id')]
             ), \Laminas\Http\Response::STATUS_CODE_404);
@@ -272,7 +272,7 @@ class ImageController extends AbstractActionController
         /** @var \Omeka\Api\Representation\AbstractResourceEntityRepresentation $media */
         $media = $this->fetchResource('media');
         if (!$media) {
-            return $this->viewError(new PsrMessage(
+            return $this->errorResponse(new PsrMessage(
                 'Media "{media_id}" not found.', // @translate
                 ['media_id' => $this->params('id')]
             ), \Laminas\Http\Response::STATUS_CODE_404);
@@ -287,7 +287,7 @@ class ImageController extends AbstractActionController
 
         // A page of a pdf is rendered as an image.
         if ($this->pdfPage && !$this->preparePdfPage($media)) {
-            return $this->viewError(new PsrMessage(
+            return $this->errorResponse(new PsrMessage(
                 'Page {page} of media "{media_id}" not found.', // @translate
                 ['page' => $this->pdfPage, 'media_id' => $media->id()]
             ), \Laminas\Http\Response::STATUS_CODE_404);
@@ -295,7 +295,7 @@ class ImageController extends AbstractActionController
 
         // Check if the original file is an image.
         if (!$this->pdfPageSource && strpos($media->mediaType(), 'image/') !== 0) {
-            return $this->viewError(new PsrMessage(
+            return $this->errorResponse(new PsrMessage(
                 'The media "{media_id}" is not an image', // @translate
                 ['media_id' => $media->id()]
             ), \Laminas\Http\Response::STATUS_CODE_501);
@@ -327,9 +327,7 @@ class ImageController extends AbstractActionController
         $transform = $this->cleanRequest($media);
         if (empty($transform)) {
             // The message is set in view.
-            $response->setStatusCode(400);
-            return $this->_view
-                ->setTemplate('iiif-server/error');
+            return $this->errorResponse((string) $this->_view->getVariable('message'), \Laminas\Http\Response::STATUS_CODE_400);
         }
 
         $settings = $this->settings();
@@ -461,7 +459,7 @@ class ImageController extends AbstractActionController
                     // The processing of the original is limited whatever the
                     // imager, but not the one of a tiled source with vips.
                     if (!$tiledSource && $this->isTooLargeForDynamicProcessing($media)) {
-                        return $this->viewError(
+                        return $this->errorResponse(
                             $this->tileMediaInfo($media)
                                 ? new PsrMessage(
                                     'The image is too large to be processed dynamically: only tiles and derivatives are available.' // @translate
@@ -506,7 +504,7 @@ class ImageController extends AbstractActionController
             $filesize = filesize($imagePath);
             if (empty($filesize)) {
                 @unlink($imagePath);
-                return $this->viewError(new PsrMessage(
+                return $this->errorResponse(new PsrMessage(
                     'The Image server encountered an unexpected error that prevented it from fulfilling the request: the resulting file is not found or empty.' // @translate
                 ), \Laminas\Http\Response::STATUS_CODE_500);
             }
@@ -606,7 +604,7 @@ class ImageController extends AbstractActionController
 
         // No result.
         else {
-            return $this->viewError(new PsrMessage(
+            return $this->errorResponse(new PsrMessage(
                 'The Image server encountered an unexpected error that prevented it from fulfilling the request: the resulting file is empty or not found.' // @translate
             ), \Laminas\Http\Response::STATUS_CODE_500);
         }
